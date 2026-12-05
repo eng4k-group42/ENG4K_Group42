@@ -1,0 +1,4 @@
+## ESP-IDF component manager downloads these on the first build.
+dependencies:
+  idf: ">=5.2"
+  espressif/esp-tflite-micro: ">=1.2.0"

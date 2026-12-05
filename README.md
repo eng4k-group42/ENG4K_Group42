@@ -8,6 +8,7 @@ This repository holds the software side of a fault-tolerant active battery manag
 | --- | --- | --- |
 | [`ml/`](ml/README.md) | TinyML State-of-Health (SoH) model: NASA PCoE data pipeline, cell-wise cross-validation, INT8 quantization and C header export for TensorFlow Lite Micro | Done (Steps ML-1 to ML-9). On-device testing (ML-10) not started |
 | [`dashboard/`](dashboard/README.md) | Receive-only telemetry dashboard: FastAPI backend with SQLite logging, React web UI, CSV export | Runs on mock telemetry. Not yet tested with the ESP32-S3 |
+| [`firmware/`](firmware/README.md) | ESP32-S3 firmware (ESP-IDF): 1 kHz safety state machine, active balancing, CRC-32 telemetry, SoH feature logging and the on-chip model runtime | Logic modules pass 5,733 laptop checks; builds with ESP-IDF. Not yet run on the chip |
 
 ## Headline results (ML)
 
@@ -21,12 +22,19 @@ See [`ml/README.md`](ml/README.md) for the full scorecard, method and limitation
 ## Quick start
 
 ```bash
-git clone https://github.com/NRhaman2000/eng-4k-project-ml.git
-cd eng-4k-project-ml
+git clone https://github.com/jiwonminn/ENG4K_Group42.git
+cd ENG4K_Group42
 ```
 
 - **ML pipeline:** `cd ml`, then follow [`ml/README.md`](ml/README.md).
 - **Dashboard:** follow [`dashboard/README.md`](dashboard/README.md).
+- **Firmware:** `cd firmware/test && make` runs the laptop tests; see [`firmware/README.md`](firmware/README.md) for the ESP-IDF build.
+
+## Headline results (firmware)
+
+- 5,733 host-compiled checks, 0 failed: break-before-make, debounce, faults in 3S mode, overcurrent both ways, sensor faults, cold charging, balancing, CRC-32 and SoH features
+- Every test frame accepted by the dashboard's own parser
+- Builds for the ESP32-S3 with ESP-IDF; the image is about 230 KB
 
 ## Safety boundary
 

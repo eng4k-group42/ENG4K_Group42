@@ -1,0 +1,22 @@
+# Applied the first time you run idf.py set-target / build.
+# If you change this file later, delete sdkconfig and rebuild so it takes effect.
+CONFIG_IDF_TARGET="esp32s3"
+
+# The safety task runs every 1 ms, so FreeRTOS needs a 1 kHz tick
+CONFIG_FREERTOS_HZ=1000
+
+# Telemetry and the console share the S3's built-in USB (IO19/IO20)
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+
+# Keep logs quiet so they don't crowd the telemetry lines
+CONFIG_LOG_DEFAULT_LEVEL_WARN=y
+
+# Optimise for speed; the model and the 1 kHz loop both benefit
+CONFIG_COMPILER_OPTIMIZATION_PERF=y
+
+# Reset the chip if the safety task stops checking in for 1 s.
+# The board's pull-downs hold every switch off while it reboots.
+CONFIG_ESP_TASK_WDT_EN=y
+CONFIG_ESP_TASK_WDT_INIT=y
+CONFIG_ESP_TASK_WDT_TIMEOUT_S=1
+CONFIG_ESP_TASK_WDT_PANIC=y

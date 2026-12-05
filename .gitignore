@@ -38,3 +38,11 @@ models/c_headers/*
 !.vscode/settings.json
 !.vscode/extensions.json
 *.pkg
+
+# Firmware build output
+firmware/build/
+firmware/sdkconfig
+firmware/sdkconfig.old
+firmware/test/test_bms
+firmware/test/frames.txt
+.clangd
