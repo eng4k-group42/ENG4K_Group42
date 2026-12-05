@@ -6,7 +6,7 @@ One frame per line:   <compact JSON object>*<CRC-32 of the JSON bytes, 8 upperca
 Example:              {"v":0,"seq":12,...}*1A2B3C4D\n
 
 CRC-32 is zlib/IEEE (poly 0x04C11DB7, reflected, init and final XOR 0xFFFFFFFF; check value
-of b"123456789" is 0xCBF43926). The STM32G4 CRC unit needs reversal and final XOR set to match.
+of b"123456789" is 0xCBF43926). A hardware CRC unit needs reflection and final XOR set to match.
 Missing measurements are sent as JSON null, never as invented values.
 """
 import json
@@ -14,7 +14,10 @@ import zlib
 
 SCHEMA_VERSION = 0
 REQUIRED_FIELDS = ("v", "seq", "mcu_ms", "state", "pack", "cells")
-STATES = {"NORMAL", "BALANCING", "FAULT_DETECTED", "ISOLATED"}
+STATES = {"NORMAL", "BALANCING", "FAULT_DETECTED", "ISOLATED", "SHUTDOWN"}
+# fault names the firmware reports (cells[].fault and faults[].type); unknown names are still shown
+FAULT_TYPES = ("UNDERVOLTAGE", "OVERVOLTAGE", "OVERTEMPERATURE", "UNDERTEMP_CHARGE", "OVERCURRENT",
+               "SENSOR", "SECOND_CELL", "INTERLOCK", "SHUTDOWN")
 MAX_LINE_BYTES = 4096  # budget is ~2,880 B/frame at 115,200 baud / 4 Hz
 
 

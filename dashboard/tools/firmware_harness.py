@@ -1,6 +1,6 @@
 """Receive-only firmware integration harness.
 
-Reads telemetry lines from a serial port (the STM32, or a test feeder) or from
+Reads telemetry lines from a serial port (the ESP32-S3, or a test feeder) or from
 a capture file, and reports how well they match the provisional contract
 (contract.py) and whether the dashboard would accept them. It NEVER writes to
 the port: no commands of any kind reach the MCU.

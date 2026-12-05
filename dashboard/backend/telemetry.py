@@ -10,7 +10,7 @@ from typing import List, Literal, Optional
 
 from pydantic import BaseModel, Field, model_validator
 
-SystemState = Literal["NORMAL", "BALANCING", "FAULT_DETECTED", "ISOLATED"]
+SystemState = Literal["NORMAL", "BALANCING", "FAULT_DETECTED", "ISOLATED", "SHUTDOWN"]
 # How the data reached the backend.
 Transport = Literal["MOCK", "SERIAL"]
 # Whether the values are real. SERIAL data is UNVERIFIED unless the operator declares it MEASURED;
@@ -88,3 +88,4 @@ class LinkStatus(BaseModel):
     last_error: Optional[str] = None
     reconnects: int = 0
     db_write_errors: int = 0
+    frames_lost: int = 0  # seq gaps: frames the MCU sent that never arrived (REQ-SE-02)

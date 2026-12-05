@@ -1,6 +1,8 @@
 # Dashboard verification report: November 13 MVP readiness
 
 **Date:** 2026-11-05. **Commit verified:** `main` at `5fb0afd` (PR #1 dashboard + PR #2 integration harness).
+**Update 2026-12-05:** advisory thresholds now match the firmware (2.50 V, 4.25 V, 55 °C, 6.0 A) and the bypass target is 5 ms (CR-05), replacing the 1 ms and provisional values below. The measurements in this report are unchanged.
+
 **Mode:** MOCK only. **All data is synthetic. No ESP32-S3 hardware was involved in any test below.**
 
 Where it ran: automated tests in the Linux VM on the dev Mac (Python 3.10, Node 22). Browser

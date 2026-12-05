@@ -72,8 +72,8 @@ model or control any hardware.
 | --- | --- | --- |
 | `normal` | 10 s | NORMAL only |
 | `balancing` | 20 s | NORMAL, then BALANCING: cells 2-3 balance, cell 3 pulled from 3.80 to 3.72 V |
-| `undervoltage` | 30.5 s | cell 2 sags below 3.0 V (warning), FAULT_DETECTED, ISOLATED with cell 2 bypassed (pack drops to 3S, about 11.1 V), recovers while bypassed, NORMAL |
-| `overtemperature` | 25.5 s | cell 4 heats past 60 °C, FAULT_DETECTED, ISOLATED while it cools, NORMAL |
+| `undervoltage` | 30.5 s | cell 2 sags below 2.50 V (warning), FAULT_DETECTED, ISOLATED with cell 2 bypassed (pack drops to 3S, about 11.1 V), recovers while bypassed, NORMAL |
+| `overtemperature` | 25.5 s | cell 4 heats past 55 °C, FAULT_DETECTED, ISOLATED while it cools, NORMAL |
 | `overcurrent` | 12 s | pack current 6.2 A, FAULT_DETECTED (no cell), NORMAL |
 | `demo` | 88 s | all of the above in one loop (timeline in section 10) |
 
@@ -148,7 +148,7 @@ Data is never shown as hardware data unless it is MEASURED.
 | --- | --- | --- |
 | Malformed | bad JSON or CRC, missing `seq`/`state`/`cells`, unknown state, cell ids not 1-4, text where a number belongs | packet rejected, counted in `/api/status`, logged; ingestion continues |
 | Physically impossible | cell V outside 0-5.5, temperature outside -55 to 150 °C, SoH/SoC outside 0-100, pack V outside 0-25, \|I\| > 200 A, NaN | packet kept; only that field becomes empty/N/A, and the raw value is recorded and shown as "not plausible" |
-| Valid but unsafe | cell < 3.0 V or > 4.2 V, > 60 °C or < 0 °C, \|I\| > 5.0 A | value kept and shown, plus an orange advisory warning and an event |
+| Valid but unsafe | cell < 2.50 V or > 4.25 V, > 55 °C or < 0 °C, \|I\| > 6.0 A (the firmware's trip limits) | value kept and shown, plus an orange advisory warning and an event |
 
 The unsafe thresholds in `backend/limits.py` are provisional display
 thresholds. They never change the firmware's `fault` or `system_state`,

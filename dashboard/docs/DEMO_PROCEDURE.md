@@ -65,11 +65,11 @@ data, not the BMS). They count from backend start, and each later loop repeats t
 | --- | --- | --- |
 | 0-10 s | NORMAL | four cells about 3.70 V, pack about 14.8 V, charts updating 4 times per second |
 | 10-20 s | BALANCING | cells 2 and 3 marked BALANCING (blue); the balancing activity list |
-| 30-35 s | NORMAL + warning | cell 2 falls in the voltage chart; an orange advisory warning appears below 3.0 V |
+| 30-35 s | NORMAL + warning | cell 2 falls in the voltage chart; an orange advisory warning appears below 2.50 V |
 | 35.2 s | FAULT_DETECTED (about 0.5 s) | firmware reports UNDERVOLTAGE on cell 2. **Easy to miss**: point at it in the History table afterwards |
 | 35.7-50.9 s | ISOLATED | cell 2 card **ISOLATED (bypassed)**; pack voltage drops to about 11.1 V (3S); History shows FAULT_REPORTED then CELL_BYPASSED |
 | 50.9 s | NORMAL | FAULT_CLEARED and CELL_RESTORED: recovery and reconfiguration |
-| 60-66 s | NORMAL then FAULT_DETECTED | cell 4 temperature climbs past 60 °C |
+| 60-66 s | NORMAL then FAULT_DETECTED | cell 4 temperature climbs past 55 °C |
 | 66.6-76.8 s | ISOLATED | cell 4 bypassed while it cools |
 | 86.6-88.7 s | FAULT_DETECTED | pack overcurrent 6.2 A (pack-level, no cell); then the loop restarts |
 

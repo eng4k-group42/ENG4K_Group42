@@ -63,3 +63,20 @@ def test_demo_covers_all_states():
 def test_unknown_scenario():
     with pytest.raises(ValueError):
         MockSource("nope")
+
+
+def test_shutdown_scenario_latches_after_second_fault():
+    assert states("shutdown", length("shutdown")) == ["NORMAL", "FAULT_DETECTED", "ISOLATED", "SHUTDOWN"]
+    p = packet_at("shutdown", length("shutdown") - 1)
+    assert p.fault.type == "SECOND_CELL" and p.cells[1].bypassed and p.cells[2].fault == "OVERVOLTAGE"
+
+
+def test_mock_drop_every_skips_frames():
+    async def first_seqs(n):
+        out = []
+        async for p in MockSource("normal", interval_s=0, drop_every=3).packets(type("S", (), {})()):
+            out.append(p.seq)
+            if len(out) == n:
+                return out
+    import asyncio
+    assert asyncio.run(first_seqs(5)) == [0, 1, 2, 4, 5]

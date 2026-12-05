@@ -22,7 +22,7 @@ log = logging.getLogger("bms.server")
 def make_source(config):
     if config.transport == "SERIAL":
         return SerialSource(config.serial_port, config.baud, origin=config.serial_data_origin)
-    return MockSource(config.mock_scenario, config.mock_interval_s)
+    return MockSource(config.mock_scenario, config.mock_interval_s, drop_every=config.mock_drop_every)
 
 
 def create_app(config=None, source=None, heartbeat_s=1.0):

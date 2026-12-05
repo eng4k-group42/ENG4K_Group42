@@ -12,6 +12,7 @@ class Config:
     baud: int = 115200
     mock_scenario: str = "demo"
     mock_interval_s: float = 0.25
+    mock_drop_every: int = 0             # MOCK only: skip every Nth frame to show loss reporting; 0 = never
     db_path: str = str(Path(__file__).parent / "telemetry.db")
 
     @classmethod
@@ -24,6 +25,7 @@ class Config:
             baud=int(os.getenv("BMS_BAUD", cls.baud)),
             mock_scenario=os.getenv("BMS_MOCK_SCENARIO", cls.mock_scenario),
             mock_interval_s=float(os.getenv("BMS_MOCK_INTERVAL", cls.mock_interval_s)),
+            mock_drop_every=int(os.getenv("BMS_MOCK_DROP_EVERY", cls.mock_drop_every)),
             db_path=os.getenv("BMS_DB_PATH", cls.db_path),
         )
         if c.transport not in ("MOCK", "SERIAL"):

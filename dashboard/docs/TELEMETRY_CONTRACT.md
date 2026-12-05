@@ -13,7 +13,7 @@ setpoint or acknowledgement is ever sent to the MCU.
 
 | Item | Proposed value | Confirm? |
 | --- | --- | --- |
-| Physical link | USB virtual COM port (ST-LINK VCP) or UART-to-USB, MCU to host only | ☐ |
+| Physical link | ESP32-S3 UART header J4 (TXD0, RXD0, GND) through an external USB-to-UART adapter, MCU to host only | ☑ |
 | Settings | 115,200 baud, 8 data bits, no parity, 1 stop bit, no flow control | ☐ |
 | Rate | one frame every 250 ms (4 Hz) | ☐ |
 | Frame | one line: compact JSON object, then `*`, then the CRC-32 as 8 hex digits, then `\n` | ☐ |
@@ -29,7 +29,7 @@ Example frame (exactly as sent):
 ```
 
 Without the CRC suffix, the current dashboard rejects the frame. If the firmware cannot
-compute CRC-32 (the STM32G4 has a hardware CRC unit), tell us, and we make it optional.
+compute CRC-32, tell us, and we make it optional. (The firmware's telemetry.c already passes the CBF43926 check value.)
 
 ## 2. Fields
 
@@ -43,11 +43,11 @@ a value.
 | `v` | required | int |  | 0 to 0 | schema version |
 | `seq` | required | int |  | 0 to ∞ | frame counter, +1 per frame (detects loss) |
 | `mcu_ms` | required | int | ms | 0 to ∞ | MCU uptime when the frame was built |
-| `state` | required | enum |  | BALANCING, FAULT_DETECTED, ISOLATED, NORMAL | firmware safety state |
+| `state` | required | enum |  | BALANCING, FAULT_DETECTED, ISOLATED, NORMAL, SHUTDOWN | firmware safety state |
 | `src` | optional | str |  |  | MOCK, SIM, SIMULATED, SYNTHETIC or TEST marks synthetic frames; omit on real hardware |
 | `pack` | required | object |  |  | pack measurements |
 | `pack.v` | expected | number | V | 0.0 to 25.0 | pack (string) voltage |
-| `pack.i` | expected | number | A | -200.0 to 200.0 | pack current (sign convention TBD) |
+| `pack.i` | expected | number | A | -200.0 to 200.0 | pack current: positive = discharge, negative = charge |
 | `pack.soc` | optional | number | % | 0.0 to 100.0 | state of charge estimate |
 | `pack.soh` | optional | number | % | 0.0 to 100.0 | pack state of health estimate |
 | `cells` | required | array[4] |  |  | exactly 4 cell objects, ids 1-4 |
@@ -58,7 +58,7 @@ a value.
 | `cells[].bal` | expected | bool |  |  | cell's balancer active |
 | `cells[].bypass` | expected | bool |  |  | cell bypassed / isolated |
 | `cells[].fault` | expected | str |  |  | firmware fault on this cell, null if none |
-| `faults` | optional | faults |  |  | active faults: [{"type": str, "cell": 1-4 or null}] |
+| `faults` | optional | faults |  |  | active faults: [{"type": str, "cell": 1-4 or null}]; type is one of the fault names below |
 
 Unknown extra fields are ignored by the dashboard and listed by the compatibility
 harness, so adding a field never breaks anything.
@@ -80,34 +80,44 @@ and `accepted_by_dashboard`.
 | `BALANCING` | one or more balancers active |
 | `FAULT_DETECTED` | a fault was detected; isolation not yet complete |
 | `ISOLATED` | a faulted cell is bypassed; the pack runs on fewer cells |
+| `SHUTDOWN` | latched: every switch open after a second cell fault, overcurrent, sensor fault, cold charge or interlock; needs a reset |
 
-Any other value is rejected. If the firmware has more states (INIT, SHUTDOWN, …), we
-add them.
+Any other value is rejected. If the firmware has more states (INIT, …), we add them.
 
 ### Fault reporting
 
 Per cell: `cells[].fault` is a fault name string, or `null` for none. Pack level:
 `faults` is a list of `{"type": "<NAME>", "cell": <1-4 or null>}`, empty when none.
-Names currently used by the mock: `UNDERVOLTAGE`, `OVERTEMPERATURE`, `OVERCURRENT`.
+Fault names (`FAULT_TYPES` in `tools/serial_frame.py`): `UNDERVOLTAGE`, `OVERVOLTAGE`,
+`OVERTEMPERATURE`, `UNDERTEMP_CHARGE`, `OVERCURRENT`, `SENSOR`, `SECOND_CELL`, `INTERLOCK`,
+`SHUTDOWN`. An unknown name is still shown and logged, never rejected.
+
+### Current sign
+
+`pack.i` positive = discharge (current out of the pack to the load), negative = charge.
+
+### Lost frames
+
+`seq` goes up by 1 per frame. When it jumps forward, the dashboard counts the missing frames
+(`frames_lost` in the status, shown as "Lost frames") and logs a `FRAMES_LOST` event with the
+missing range. A `seq` that goes backwards is treated as an MCU reboot, not loss.
 
 ## 3. Questions for the CE / firmware team
 
-1. Link: VCP over the ST-LINK USB, or a separate UART pin plus adapter? Which macOS device appears (`/dev/cu.usbmodem…`)?
+1. ~~Link~~: answered, UART header J4 plus a USB-to-UART adapter. Still open: which macOS device appears (`/dev/cu.usbserial…`)?
 2. Confirm 115,200 8N1 and 250 ms, or give the real values.
 3. Is JSON practical on the MCU (`snprintf` with floats needs `-u _printf_float` on newlib-nano)? If not, which format? The dashboard also accepts the legacy `C1=…,STATE=…` key=value lines.
-4. CRC-32 as specified, a different CRC, or none? On the STM32G4 the hardware CRC unit uses the same
-   polynomial, but to match zlib it must be set to reverse input by byte, reverse output, init
-   0xFFFFFFFF, and the result XORed with 0xFFFFFFFF. The default settings give a different value.
-   Check value: CRC-32 of the ASCII bytes `123456789` must be `CBF43926`.
+4. ~~CRC-32~~: answered, CRC-32 as specified; the firmware's host tests pass the check value
+   (CRC-32 of the ASCII bytes `123456789` must be `CBF43926`).
 5. Units: volts and °C as floats, or integers in mV and 0.1 °C? How many decimal places?
-6. Current sign convention: is a positive `pack.i` discharge or charge?
+6. ~~Current sign convention~~: answered, positive = discharge.
 7. Is `pack.v` measured directly or summed from the cells? When a cell is bypassed, which cells does it include?
 8. `seq`: integer width and wrap-around (uint16 wraps every 4.5 h at 4 Hz; uint32 effectively never). Does it reset on reboot? `mcu_ms`: uint32, wrapping after 49.7 days?
 9. The full list of `state` values and fault names, and whether several faults can be active at once.
 10. Balancing: are `cells[].bal` and `bypass` available per cell? Can the charge-transfer direction or balancer pair be reported (a proposed `balance_dir` field)?
 11. SoH: per cell, per pack, or both? How often is it updated, and is it `null` until the first estimate?
 12. Is SoC available at all?
-13. The firmware's real thresholds (UV, OV, OT, OC). The dashboard's advisory warnings currently use 3.0 V, 4.2 V, 60 °C and 5 A.
+13. ~~The firmware's real thresholds~~: answered, 2.50 V, 4.25 V, 55 °C and 6.0 A. The dashboard's advisory warnings now use the same values.
 14. Test builds: will firmware test or simulation builds set `"src":"TEST"`, so their frames are labelled synthetic?
 15. Can debug output go to a separate UART (or SWO), or be prefixed with `#`, so it doesn't share the telemetry line?
 

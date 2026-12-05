@@ -123,3 +123,9 @@ def test_short_loopback_end_to_end(tmp_path):
     assert all(result["checks"].values())
     assert result["receiver"]["parse_failures_by_kind"] == {"crc_mismatch": 2}
     assert result["streamer"]["frames_scheduled"] == 12  # 3 s / 0.25 s, no extra frame
+
+
+def test_shutdown_state_accepted():
+    from serial_frame import decode_frame, encode_frame
+    payload = {"v": 0, "seq": 1, "mcu_ms": 0, "state": "SHUTDOWN", "pack": {}, "cells": [{"id": i} for i in range(1, 5)]}
+    assert decode_frame(encode_frame(payload))["state"] == "SHUTDOWN"

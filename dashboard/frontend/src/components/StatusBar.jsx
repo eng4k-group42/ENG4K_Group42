@@ -45,6 +45,9 @@ export default function StatusBar({ packet, status, wsState, lastReceivedAt, now
         {status?.packets_rejected ? (
           <span className="status-item warn-text">Rejected packets: {status.packets_rejected}</span>
         ) : null}
+        {status?.frames_lost ? (
+          <span className="status-item warn-text" data-testid="frames-lost">Lost frames: {status.frames_lost}</span>
+        ) : null}
         {status?.db_write_errors ? (
           <span className="status-item fault-text">DB write errors: {status.db_write_errors}</span>
         ) : null}

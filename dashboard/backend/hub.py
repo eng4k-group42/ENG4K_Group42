@@ -51,6 +51,15 @@ class TelemetryHub:
     async def publish(self, packet):
         packet = assess(packet)
         events = diff_events(self.latest, packet)
+        prev_seq = self.latest.seq if self.latest else None
+        # a backwards seq means the MCU rebooted, not loss, so only forward jumps count
+        if packet.seq is not None and prev_seq is not None and packet.seq > prev_seq + 1:
+            gap = packet.seq - prev_seq - 1
+            self.status.frames_lost += gap
+            events.append({"timestamp": packet.timestamp, "transport": packet.transport,
+                           "data_origin": packet.data_origin, "seq": packet.seq, "kind": "FRAMES_LOST",
+                           "cell": None, "detail": str(gap),
+                           "message": f"{gap} frame(s) lost (seq {prev_seq + 1} to {packet.seq - 1})"})
         try:
             save_telemetry(packet, self.db_path)
             save_events(events, self.db_path)
