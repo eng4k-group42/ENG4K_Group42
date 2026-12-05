@@ -19,12 +19,13 @@ CELL_PLAUSIBLE = {"voltage": (0.0, 5.5), "temperature": (-55.0, 150.0), "soh": (
 PACK_PLAUSIBLE = {"pack_voltage": (0.0, 25.0), "pack_current": (-200.0, 200.0),
                   "soc": (0.0, 100.0), "pack_soh": (0.0, 100.0)}
 
-# advisory display thresholds (NMC 18650 typical; the firmware's thresholds are authoritative)
-CELL_UV = 3.0     # V, report 1.2 cut-off
-CELL_OV = 4.2     # V
-CELL_OT = 60.0    # degC
-CELL_UT = 0.0     # degC
-PACK_OC = 5.0     # A, OBJ-3 continuous load limit
+# advisory display thresholds, set to the firmware's trip limits (Fall report, Section 3.6) so both agree.
+# The firmware's values are authoritative; update these if bms_config.h changes.
+CELL_UV = 2.50    # V, firmware undervoltage trip
+CELL_OV = 4.25    # V, firmware overvoltage trip
+CELL_OT = 55.0    # degC, firmware over-temperature trip
+CELL_UT = 0.0     # degC, firmware blocks charging below this
+PACK_OC = 6.0     # A, firmware overcurrent trip (may drop to 5.5 A, see report Table #6)
 
 
 def _check(value, lo, hi):

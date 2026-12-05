@@ -178,8 +178,8 @@ python src/export_c_header.py
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/NRhaman2000/eng-4k-project-ml.git
-cd eng-4k-project-ml
+git clone https://github.com/eng4k-group42/ENG4K_Group42.git
+cd ENG4K_Group42
 
 # 2. Go into the ml/ folder and create a Python 3.11 virtual environment
 cd ml

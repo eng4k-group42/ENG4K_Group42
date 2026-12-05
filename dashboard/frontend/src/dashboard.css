@@ -54,6 +54,7 @@
 .state-BALANCING { color: var(--info) !important; }
 .state-FAULT_DETECTED { color: var(--fault) !important; }
 .state-ISOLATED { color: var(--warn) !important; }
+.state-SHUTDOWN { color: var(--fault) !important; }
 
 .cells { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; text-align: left; }
 @media (max-width: 900px) { .cells { grid-template-columns: repeat(2, 1fr); } }
@@ -99,3 +100,52 @@ ul.plain { list-style: none; padding: 0; margin: 6px 0; font-size: 14px; }
 .table th, .table td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; white-space: nowrap; }
 .table th { background: var(--code-bg); color: var(--text-h); }
 .table td.wrap { white-space: normal; min-width: 220px; }
+
+/* ---- Prototype theme (Fall). Operate-mode rules: restrained colour, no gradients, glow, blur or
+   decorative motion, no tracked-caps labels, stats parted by hairlines, one accent for focus only.
+   shortcut: overrides only; the final Winter design replaces this block. ---- */
+:root {
+  --bg: oklch(16% 0.012 250);         /* paper */
+  --paper-2: oklch(19.5% 0.012 250);  /* raised surface for cells */
+  --border: oklch(29% 0.012 250);     /* hairline rule */
+  --text: oklch(74% 0.012 250);       /* muted ink */
+  --text-h: oklch(94% 0.008 250);     /* ink */
+  --code-bg: oklch(22% 0.012 250);
+  --accent: oklch(72% 0.12 240);      /* focus and links only */
+  --ok: oklch(74% 0.13 155); --info: oklch(72% 0.11 240);
+  --warn: oklch(80% 0.13 80); --fault: oklch(68% 0.17 25);
+  --ok-bg: oklch(74% 0.13 155 / 0.08); --info-bg: oklch(72% 0.11 240 / 0.08);
+  --warn-bg: oklch(80% 0.13 80 / 0.08); --fault-bg: oklch(68% 0.17 25 / 0.09);
+  --muted-bg: oklch(50% 0.012 250 / 0.12);
+  color-scheme: dark;
+}
+html, body { overflow-x: clip; }
+body { background: var(--bg); }
+#root { width: 100%; max-width: 1360px; text-align: left; border-inline: 0; }
+.dash h1 { font-size: 28px; font-weight: 600; letter-spacing: -0.01em; color: var(--text-h); margin-top: 8px; }
+.dash h1::after { content: "Prototype"; margin-left: 12px; font: 400 15px/1 var(--sans); color: var(--text); }
+.dash h2 { font-size: 20px; font-weight: 600; text-align: left; }
+.label { text-transform: none; letter-spacing: 0; font-size: 14px; color: var(--text); }
+
+/* pack stats: one row parted by hairlines, not a wall of boxes */
+.summary { gap: 0; border-block: 1px solid var(--border); padding-block: 14px; }
+.summary > div { border: 0; border-left: 1px solid var(--border); border-radius: 0; padding: 2px 16px; }
+.summary > div:first-child { border-left: 0; padding-left: 0; }
+.summary strong, .cell strong, .table td { font-variant-numeric: tabular-nums; }
+
+.cell { background: var(--paper-2); border: 1px solid var(--border); border-radius: 6px; }
+.cell-balancing { border-color: var(--info); background: var(--paper-2); }
+.cell-warning { border: 1px solid var(--warn); background: var(--paper-2); }
+.cell-fault { border: 1px solid var(--fault); background: var(--fault-bg); }
+.cell-isolated { border: 1px dashed var(--warn); background: var(--paper-2); }
+.tag { font: 500 13px/1.2 var(--sans); text-transform: lowercase; border-radius: 4px; padding: 2px 6px; }
+.tag::first-letter { text-transform: uppercase; }
+.tag { display: inline-block; }
+
+.chart { border-radius: 6px; }
+.banner { border-radius: 4px; font-weight: 500; }
+.badge { border-radius: 4px; }
+.table th { font-weight: 600; }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.panel > p, .panel p { font-size: 15px; }

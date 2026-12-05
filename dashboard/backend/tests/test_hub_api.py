@@ -337,3 +337,14 @@ def test_migration_refuses_when_backup_fails(tmp_path, monkeypatch):
     assert conn.execute("SELECT COUNT(*) FROM telemetry").fetchone()[0] == 2
     assert conn.execute("PRAGMA user_version").fetchone()[0] == 0
     conn.close()
+
+
+def test_seq_gaps_count_as_lost_frames_but_reboot_does_not(tmp_path):
+    db = str(tmp_path / "t.db")
+    database.init_db(db)
+    hub = TelemetryHub(source=None, transport="MOCK", db_path=db)
+    for tick in (0, 1, 4, 5, 0, 1):  # 2 frames lost between 1 and 4; 5 -> 0 is a reboot
+        asyncio.run(hub.publish(packet_at("normal", tick)))
+    assert hub.status.frames_lost == 2
+    kinds = [r[0] for r in sqlite3.connect(db).execute("SELECT kind FROM events WHERE kind='FRAMES_LOST'")]
+    assert kinds == ["FRAMES_LOST"]

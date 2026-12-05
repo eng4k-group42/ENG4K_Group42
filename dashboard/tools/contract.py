@@ -30,7 +30,7 @@ FIELDS = [
     ("src", "optional", "str", "", None, "MOCK, SIM, SIMULATED, SYNTHETIC or TEST marks synthetic frames; omit on real hardware"),
     ("pack", "required", "object", "", None, "pack measurements"),
     ("pack.v", "expected", "number", "V", PACK_PLAUSIBLE["pack_voltage"], "pack (string) voltage"),
-    ("pack.i", "expected", "number", "A", PACK_PLAUSIBLE["pack_current"], "pack current (sign convention TBD)"),
+    ("pack.i", "expected", "number", "A", PACK_PLAUSIBLE["pack_current"], "pack current: positive = discharge, negative = charge"),
     ("pack.soc", "optional", "number", "%", PACK_PLAUSIBLE["soc"], "state of charge estimate"),
     ("pack.soh", "optional", "number", "%", PACK_PLAUSIBLE["pack_soh"], "pack state of health estimate"),
     ("cells", "required", "array[4]", "", None, f"exactly {N_CELLS} cell objects, ids 1-{N_CELLS}"),
@@ -41,7 +41,7 @@ FIELDS = [
     ("cells[].bal", "expected", "bool", "", None, "cell's balancer active"),
     ("cells[].bypass", "expected", "bool", "", None, "cell bypassed / isolated"),
     ("cells[].fault", "expected", "str", "", None, "firmware fault on this cell, null if none"),
-    ("faults", "optional", "faults", "", None, "active faults: [{\"type\": str, \"cell\": 1-4 or null}]"),
+    ("faults", "optional", "faults", "", None, "active faults: [{\"type\": str, \"cell\": 1-4 or null}]; type is one of the fault names below"),
 ]
 KNOWN_TOP = {p for p, *_ in FIELDS if "." not in p and "[" not in p}
 KNOWN_PACK = {p.split(".", 1)[1] for p, *_ in FIELDS if p.startswith("pack.")}
